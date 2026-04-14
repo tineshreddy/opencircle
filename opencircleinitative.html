@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Open Circle Initiative | Hyderabad Community for Good</title>
+  <!-- Tailwind + Lucide + Fonts -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* reset & base */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Outfit', sans-serif; scroll-behavior: smooth; background: #FAF6F0; }
+    .font-display { font-family: 'DM Serif Display', serif; letter-spacing: -0.01em; }
+    
+    /* grain texture overlay */
+    .grain::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.02;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1;
+    }
+    
+    /* animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    .anim-fade-up { animation: fadeUp 0.8s ease forwards; opacity: 0; }
+    .anim-fade-in { animation: fadeIn 1s ease forwards; opacity: 0; }
+    .anim-scale-in { animation: scaleIn 0.6s ease forwards; opacity: 0; }
+    .anim-float { animation: floatSlow 4s ease-in-out infinite; }
+    .delay-1 { animation-delay: 0.15s; }
+    .delay-2 { animation-delay: 0.3s; }
+    .delay-3 { animation-delay: 0.45s; }
+    .delay-4 { animation-delay: 0.6s; }
+    .delay-5 { animation-delay: 0.75s; }
+    
+    /* scroll reveal */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    
+    /* gallery cards */
+    .gallery-item { transition: transform 0.4s ease, box-shadow 0.4s ease; }
+    .gallery-item:hover { transform: scale(1.02); box-shadow: 0 20px 30px rgba(0,0,0,0.08); }
+    
+    /* nav blur */
+    .nav-blur { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    
+    /* custom scroll */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #c4b5a0; border-radius: 4px; }
+    
+    /* circle decorations */
+    .circle-deco {
+      border-radius: 50%;
+      position: absolute;
+      opacity: 0.06;
+      pointer-events: none;
+    }
+    
+    /* event card */
+    .event-card { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .event-card:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+    
+    /* mobile menu */
+    .mobile-menu { transform: translateX(100%); transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1); }
+    .mobile-menu.open { transform: translateX(0); }
+  </style>
+</head>
+<body class="h-full">
+  <div id="app-wrapper" class="w-full h-full overflow-auto" style="background-color: #FAF6F0; color: #2D2A26;">
+    
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 left-0 w-full z-50 nav-blur" style="background: rgba(250,246,240,0.85);">
+      <div class="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
+        <a href="#home" class="flex items-center gap-2">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="15" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="4 3" />
+            <circle cx="18" cy="18" r="6" fill="#2563EB" opacity="0.3" />
+            <circle cx="18" cy="18" r="3" fill="#2563EB" />
+          </svg>
+          <span class="font-display text-xl" style="color: #2D2A26;">Open Circle</span>
+        </a>
+        <div class="hidden md:flex items-center gap-8 text-sm font-medium" style="color: #6B6560;">
+          <a href="#about" class="hover:opacity-70 transition-opacity">About</a>
+          <a href="#events" class="hover:opacity-70 transition-opacity">Events</a>
+          <a href="#gallery" class="hover:opacity-70 transition-opacity">Gallery</a>
+          <a href="#involve" class="hover:opacity-70 transition-opacity">Get Involved</a>
+          <a href="#contact" class="px-5 py-2 rounded-full text-white text-sm font-semibold transition-all hover:opacity-90" style="background: #2563EB;">Contact</a>
+        </div>
+        <button id="mobile-toggle" class="md:hidden p-2" aria-label="Open menu">
+          <i data-lucide="menu" style="width:24px;height:24px;color:#2D2A26;"></i>
+        </button>
+      </div>
+    </nav>
+    
+    <!-- MOBILE MENU -->
+    <div id="mobile-menu" class="mobile-menu fixed top-0 right-0 w-72 h-full z-[60]" style="background: #FAF6F0;">
+      <div class="flex justify-end p-6">
+        <button id="mobile-close" aria-label="Close menu"><i data-lucide="x" style="width:24px;height:24px;color:#2D2A26;"></i></button>
+      </div>
+      <div class="flex flex-col gap-6 px-8 text-lg font-medium" style="color: #2D2A26;">
+        <a href="#about" class="mobile-link">About</a>
+        <a href="#events" class="mobile-link">Events</a>
+        <a href="#gallery" class="mobile-link">Gallery</a>
+        <a href="#involve" class="mobile-link">Get Involved</a>
+        <a href="#contact" class="mobile-link px-5 py-3 rounded-full text-white text-center font-semibold mt-4" style="background: #2563EB;">Contact</a>
+      </div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="relative grain overflow-hidden" style="min-height: 100vh; display: flex; align-items: center; background: linear-gradient(165deg, #EFF6FF 0%, #DBEAFE 40%, #BFDBFE 100%);">
+      <div class="circle-deco anim-float" style="width:400px;height:400px;background:#2563EB;top:-100px;right:-80px;"></div>
+      <div class="circle-deco anim-float delay-3" style="width:250px;height:250px;background:#2563EB;bottom:-60px;left:-40px;"></div>
+      <div class="relative z-10 max-w-6xl mx-auto px-6 py-32 md:py-0 w-full">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <div class="anim-fade-up inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-6" style="background: rgba(37,99,235,0.12); color: #2563EB;">
+              <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4" fill="#2563EB" /></svg>
+              <span>Hyderabad's Community for Good</span>
+            </div>
+            <h1 id="el-hero-tagline" class="font-display text-5xl md:text-7xl leading-tight anim-fade-up delay-1" style="color: #2D2A26;">Open Circle Initiative</h1>
+            <p id="el-hero-subtitle" class="text-lg md:text-xl mt-6 leading-relaxed anim-fade-up delay-2" style="color: #6B6560; max-width: 480px;">Unfiltered gatherings where art, music, puppies, and purpose come together — 100% of profits go to charity.</p>
+            <div class="flex flex-wrap gap-4 mt-8 anim-fade-up delay-3">
+              <a href="#events" id="el-cta-btn" class="px-7 py-3.5 rounded-full text-white font-semibold transition-all hover:shadow-lg hover:opacity-90" style="background: #2563EB;">See Upcoming Events</a>
+              <a href="#about" class="px-7 py-3.5 rounded-full font-semibold transition-all hover:opacity-70" style="border: 2px solid #2D2A26; color: #2D2A26;">Our Story</a>
+            </div>
+          </div>
+          <div class="relative anim-scale-in delay-2 hidden md:flex justify-center">
+            <svg viewBox="0 0 400 400" width="380" height="380" class="anim-float">
+              <defs><linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2563EB" stop-opacity="0.15" /><stop offset="100%" stop-color="#2563EB" stop-opacity="0.4" /></linearGradient></defs>
+              <circle cx="200" cy="200" r="160" fill="url(#g1)" />
+              <circle cx="200" cy="200" r="120" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="8 6" opacity="0.4" />
+              <circle cx="200" cy="200" r="80" fill="#2563EB" opacity="0.12" />
+              <text x="160" y="160" font-size="40">🎨</text>
+              <text x="220" y="210" font-size="36">🐶</text>
+              <text x="170" y="260" font-size="32">🎶</text>
+              <text x="240" y="160" font-size="28">💛</text>
+              <circle cx="200" cy="40" r="5" fill="#D4763A" opacity="0.6" />
+              <circle cx="360" cy="200" r="4" fill="#D4763A" opacity="0.4" />
+              <circle cx="80" cy="300" r="6" fill="#D4763A" opacity="0.5" />
+            </svg>
+          </div>
+        </div>
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 anim-fade-in delay-5">
+          <span class="text-xs font-medium" style="color:#6B6560;">Scroll to explore</span>
+          <i data-lucide="chevron-down" style="width:20px;height:20px;color:#D4763A;" class="anim-float"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION (stats removed) -->
+    <section id="about" class="relative py-24 md:py-32" style="background: #FFFFFF;">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="grid md:grid-cols-2 gap-16 items-center">
+          <div class="reveal">
+            <span class="text-sm font-semibold uppercase tracking-widest" style="color: #2563EB;">Who We Are</span>
+            <h2 id="el-about-heading" class="font-display text-4xl md:text-5xl mt-4 leading-tight" style="color: #2D2A26;">A circle with no barriers</h2>
+            <p id="el-about-text" class="mt-6 text-lg leading-relaxed" style="color: #6B6560;">The Open Circle Initiative is a Hyderabad-based community bringing people together through therapeutic, unfiltered experiences. We believe healing happens in connection — through art, music, laughter, and the unconditional love of rescue puppies. Every event we host is designed as a safe space, and 100% of our profits go directly to causes that matter: animal welfare, mental health awareness, and community upliftment.</p>
+            <!-- REMOVED: 500+ members & 10+ events counters -->
+          </div>
+          <!-- mission cards (right side) -->
+          <div class="flex flex-col gap-5 reveal delay-2">
+            <div class="p-6 rounded-2xl" style="background: #FAF6F0;">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background:rgba(37,99,235,0.15);"><i data-lucide="heart" style="width:20px;height:20px;color:#2563EB;"></i></div>
+                <h3 class="font-semibold text-lg">Mental Health First</h3>
+              </div>
+              <p style="color:#6B6560;">Every "Unfiltered" session is a therapeutic space — no judgments, no pretenses. Just genuine human connection and creative release.</p>
+            </div>
+            <div class="p-6 rounded-2xl" style="background: #FAF6F0;">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background:rgba(37,99,235,0.15);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><path d="M10 5.172C10 3.782 8.423 2.679 6.5 3.025 4.577 3.371 3.5 5.223 3.5 7c0 4 6.5 8 8.5 10 2-2 8.5-6 8.5-10 0-1.777-1.077-3.629-3-3.975C15.577 2.679 14 3.782 14 5.172" /></svg></div>
+                <h3 class="font-semibold text-lg">Animal Welfare</h3>
+              </div>
+              <p style="color:#6B6560;">We partner with rescue organizations to fund vaccination drives, sterilization programs, and promote Indie dog adoption.</p>
+            </div>
+            <div class="p-6 rounded-2xl" style="background: #FAF6F0;">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background:rgba(37,99,235,0.15);"><i data-lucide="users" style="width:20px;height:20px;color:#2563EB;"></i></div>
+                <h3 class="font-semibold text-lg">Community Power</h3>
+              </div>
+              <p style="color:#6B6560;">From artists to animal lovers, musicians to first-timers — our circle is open to everyone who wants to do good while having a great time.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EVENTS SECTION -->
+    <section id="events" class="relative py-24 md:py-32 grain" style="background: #2D2A26; color: #FAF6F0;">
+      <div class="max-w-6xl mx-auto px-6 relative z-10">
+        <div class="text-center reveal">
+          <span class="text-sm font-semibold uppercase tracking-widest" style="color: #D4763A;">Past Events</span>
+          <h2 class="font-display text-4xl md:text-5xl mt-4">Moments That Mattered</h2>
+        </div>
+        <!-- Paint with Puppies feature -->
+        <div class="mt-16 rounded-3xl overflow-hidden event-card reveal delay-1" style="background: rgba(250,246,240,0.06); border: 1px solid rgba(250,246,240,0.1);">
+          <div class="grid md:grid-cols-5 gap-0">
+            <div class="md:col-span-2 p-8 flex flex-col justify-center" style="background: linear-gradient(135deg, rgba(212,118,58,0.2) 0%, rgba(212,118,58,0.05) 100%);">
+              <div class="text-6xl mb-4">🎨🐶</div>
+              <h3 class="font-display text-3xl">Paint with Puppies</h3>
+              <p class="text-sm mt-2 opacity-70">12 January 2025 · Aurum24, Hyderabad</p>
+            </div>
+            <div class="md:col-span-3 p-8">
+              <div class="grid sm:grid-cols-3 gap-6">
+                <div><div class="flex items-center gap-2 mb-2"><i data-lucide="palette" style="width:18px;height:18px;color:#D4763A;"></i><span class="font-semibold text-sm">Art Therapy</span></div><p class="text-sm opacity-70">Canvases, brushes, and paints provided for free creative expression.</p></div>
+                <div><div class="flex items-center gap-2 mb-2"><span class="text-lg">🐕</span><span class="font-semibold text-sm">Puppy Therapy</span></div><p class="text-sm opacity-70">Friendly rescue puppies — serotonin boosters & adoption ambassadors.</p></div>
+                <div><div class="flex items-center gap-2 mb-2"><i data-lucide="hand-heart" style="width:18px;height:18px;color:#D4763A;"></i><span class="font-semibold text-sm">Social Impact</span></div><p class="text-sm opacity-70">Proceeds funded vaccination & sterilisation drives. Indie adoption spotlight.</p></div>
+              </div>
+              <div class="flex flex-wrap gap-3 mt-6">
+                <span class="px-3 py-1 rounded-full text-xs font-medium" style="background: rgba(212,118,58,0.2); color: #D4763A;">#Unfiltered</span>
+                <span class="px-3 py-1 rounded-full text-xs font-medium" style="background: rgba(212,118,58,0.2); color: #D4763A;">Mental Health</span>
+                <span class="px-3 py-1 rounded-full text-xs font-medium" style="background: rgba(212,118,58,0.2); color: #D4763A;">Adopt Don't Shop</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- additional events grid -->
+        <div class="grid md:grid-cols-3 gap-6 mt-8">
+          <div class="rounded-2xl p-6 event-card reveal delay-2" style="background: rgba(250,246,240,0.06); border: 1px solid rgba(250,246,240,0.1);"><div class="text-3xl mb-4">🎤</div><h4 class="font-display text-xl">Open Mic Night</h4><p class="text-sm mt-2 opacity-60">Poetry, stand-up, and raw storytelling — an unfiltered evening of voices.</p><div class="mt-4 text-xs font-medium" style="color:#D4763A;">Community Favourite</div></div>
+          <div class="rounded-2xl p-6 event-card reveal delay-3" style="background: rgba(250,246,240,0.06); border: 1px solid rgba(250,246,240,0.1);"><div class="text-3xl mb-4">🧘</div><h4 class="font-display text-xl">Mindful Mornings</h4><p class="text-sm mt-2 opacity-60">Guided meditation sessions paired with journaling — weekend with intention.</p><div class="mt-4 text-xs font-medium" style="color:#D4763A;">Wellness Series</div></div>
+          <div class="rounded-2xl p-6 event-card reveal delay-4" style="background: rgba(250,246,240,0.06); border: 1px solid rgba(250,246,240,0.1);"><div class="text-3xl mb-4">🎸</div><h4 class="font-display text-xl">Acoustic & Chill</h4><p class="text-sm mt-2 opacity-60">Live indie music, good food, and great conversations — Sunday unwind for charity.</p><div class="mt-4 text-xs font-medium" style="color:#D4763A;">Fundraiser</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UPCOMING EVENT SECTION -->
+    <section class="relative py-24 md:py-32 overflow-hidden" style="background: linear-gradient(180deg, #FAF6F0 0%, #F3EBE0 100%);">
+      <div class="circle-deco" style="width:300px;height:300px;background:#D4763A;top:-80px;right:-60px;"></div>
+      <div class="max-w-6xl mx-auto px-6 relative z-10">
+        <div class="text-center reveal">
+          <span class="text-sm font-semibold uppercase tracking-widest" style="color: #D4763A;">Next Up</span>
+          <h2 class="font-display text-4xl md:text-5xl mt-4" style="color: #2D2A26;">Don't Miss This</h2>
+        </div>
+        <div class="mt-12 max-w-3xl mx-auto reveal delay-1">
+          <div class="rounded-3xl p-8 md:p-12 relative overflow-hidden" style="background: #2D2A26; color: #FAF6F0;">
+            <div class="absolute top-0 right-0 w-48 h-48 rounded-full" style="background: radial-gradient(circle, rgba(212,118,58,0.3) 0%, transparent 70%); transform: translate(30%, -30%);"></div>
+            <div class="relative z-10">
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider" style="background: #D4763A; color: #fff;"><i data-lucide="calendar" style="width:14px;height:14px;"></i> Upcoming</div>
+              <h3 id="el-upcoming-title" class="font-display text-3xl md:text-4xl mt-6">Open Circle: Unfiltered</h3>
+              <p class="mt-2 text-lg opacity-80">Live Music · Comedy · Community · Charity</p>
+              <div class="grid sm:grid-cols-3 gap-6 mt-8">
+                <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full flex items-center justify-center" style="background:rgba(212,118,58,0.2);"><i data-lucide="calendar" style="width:18px;height:18px;color:#D4763A;"></i></div><div><div class="text-xs opacity-60">Date</div><div id="el-upcoming-date" class="font-semibold">Sunday, 19 April 2026</div></div></div>
+                <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full flex items-center justify-center" style="background:rgba(212,118,58,0.2);"><i data-lucide="clock" style="width:18px;height:18px;color:#D4763A;"></i></div><div><div class="text-xs opacity-60">Time</div><div class="font-semibold">4:00 PM onwards</div></div></div>
+                <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full flex items-center justify-center" style="background:rgba(212,118,58,0.2);"><i data-lucide="map-pin" style="width:18px;height:18px;color:#D4763A;"></i></div><div><div class="text-xs opacity-60">Venue</div><div id="el-upcoming-location" class="font-semibold">Aurum24, Hyderabad</div></div></div>
+              </div>
+              <div class="flex flex-wrap gap-4 mt-10">
+                <a href="https://www.instagram.com/open.circle.initiative/" target="_blank" rel="noopener noreferrer" class="px-7 py-3.5 rounded-full font-semibold transition-all hover:shadow-lg" style="background: #D4763A; color: #fff;">Register Now →</a>
+                <a href="https://www.instagram.com/open.circle.initiative/" target="_blank" rel="noopener noreferrer" class="px-7 py-3.5 rounded-full font-semibold transition-all hover:opacity-70" style="border: 2px solid rgba(250,246,240,0.3); color: #FAF6F0;">Learn More</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="gallery" class="py-24 md:py-32" style="background: #FFFFFF;">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="text-center reveal">
+          <span class="text-sm font-semibold uppercase tracking-widest" style="color: #D4763A;">Gallery</span>
+          <h2 class="font-display text-4xl md:text-5xl mt-4" style="color: #2D2A26;">Snapshots of Joy</h2>
+          <p class="mt-4 text-lg max-w-lg mx-auto" style="color:#6B6560;">Candid moments from our events — where art meets compassion and community meets purpose.</p>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12">
+          <div class="gallery-item rounded-2xl aspect-square flex flex-col items-center justify-center p-4 reveal delay-1" style="background: linear-gradient(135deg, #F7DFC9 0%, #F0C8A0 100%);"><span class="text-5xl">🎨</span><span class="text-sm font-medium mt-3" style="color:#2D2A26;">Painting in Progress</span></div>
+          <div class="gallery-item rounded-2xl aspect-[4/5] flex flex-col items-center justify-center p-4 reveal delay-2 row-span-2 md:row-span-1" style="background: linear-gradient(135deg, #E8D5C0 0%, #D4B896 100%);"><span class="text-5xl">🐶</span><span class="text-sm font-medium mt-3" style="color:#2D2A26;">Puppy Love</span></div>
+          <div class="gallery-item rounded-2xl aspect-square flex flex-col items-center justify-center p-4 reveal delay-3" style="background: linear-gradient(135deg, #FAE8D4 0%, #F0D4B4 100%);"><span class="text-5xl">🤝</span><span class="text-sm font-medium mt-3" style="color:#2D2A26;">New Friends</span></div>
+          <div class="gallery-item rounded-2xl aspect-square flex flex-col items-center justify-center p-4 reveal delay-4" style="background: linear-gradient(135deg, #FFF0E0 0%, #F7DFC9 100%);"><span class="text-5xl">🎶</span><span class="text-sm font-medium mt-3" style="color:#2D2A26;">Live Music Vibes</span></div>
+          <div class="gallery-item rounded-2xl aspect-square flex flex-col items-center justify-center p-4 reveal delay-2" style="background: linear-gradient(135deg, #E0D0BE 0%, #D4C0A8 100%);"><span class="text-5xl">☕</span><span class="text-sm font-medium mt-3" style="color:#2D2A26;">Café Hangs</span></div>
+          <div class="gallery-item rounded-2xl aspect-square flex flex-col items-center justify-center p-4 reveal delay-3" style="background: linear-gradient(135deg, #F4E2CE 0%, #E8CEB0 100%);"><span class="text-5xl">🖼️</span><span class="text-sm font-medium mt-3" style="color:#2D2A26;">Art on Display</span></div>
+          <div class="gallery-item rounded-2xl aspect-square flex flex-col items-center justify-center p-4 reveal delay-4" style="background: linear-gradient(135deg, #FFF4E8 0%, #F7E4CE 100%);"><span class="text-5xl">😂</span><span class="text-sm font-medium mt-3" style="color:#2D2A26;">Comedy Hour</span></div>
+          <div class="gallery-item rounded-2xl aspect-square flex flex-col items-center justify-center p-4 reveal delay-5" style="background: linear-gradient(135deg, #EDD8C2 0%, #DECAB0 100%);"><span class="text-5xl">💛</span><span class="text-sm font-medium mt-3" style="color:#2D2A26;">Pure Joy</span></div>
+        </div>
+        <p class="text-center mt-8 text-sm" style="color:#6B6560;">📸 Share your event memories and tag us!</p>
+      </div>
+    </section>
+
+    <!-- GET INVOLVED -->
+    <section id="involve" class="py-24 md:py-32 grain relative" style="background: #2D2A26; color: #FAF6F0;">
+      <div class="max-w-6xl mx-auto px-6 relative z-10">
+        <div class="text-center reveal">
+          <span class="text-sm font-semibold uppercase tracking-widest" style="color: #D4763A;">Join The Circle</span>
+          <h2 class="font-display text-4xl md:text-5xl mt-4">Ways to Get Involved</h2>
+          <p class="mt-4 text-lg max-w-lg mx-auto opacity-70">Whether you have time, talent, or just good vibes — there's a place for you here.</p>
+        </div>
+        <div class="grid md:grid-cols-4 gap-6 mt-14">
+          <div class="rounded-2xl p-7 text-center event-card reveal delay-1" style="background: rgba(250,246,240,0.06); border: 1px solid rgba(250,246,240,0.08);"><div class="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-5" style="background:rgba(212,118,58,0.15);"><i data-lucide="hand-helping" style="width:26px;height:26px;color:#D4763A;"></i></div><h4 class="font-semibold text-lg mb-2">Volunteer</h4><p class="text-sm opacity-60">Help us set up events, manage logistics, or assist on-ground.</p></div>
+          <div class="rounded-2xl p-7 text-center event-card reveal delay-2" style="background: rgba(250,246,240,0.06); border: 1px solid rgba(250,246,240,0.08);"><div class="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-5" style="background:rgba(212,118,58,0.15);"><i data-lucide="mic" style="width:26px;height:26px;color:#D4763A;"></i></div><h4 class="font-semibold text-lg mb-2">Perform</h4><p class="text-sm opacity-60">Got a talent? Sing, play, do comedy, read poetry — our stage is yours.</p></div>
+          <div class="rounded-2xl p-7 text-center event-card reveal delay-3" style="background: rgba(250,246,240,0.06); border: 1px solid rgba(250,246,240,0.08);"><div class="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-5" style="background:rgba(212,118,58,0.15);"><i data-lucide="building" style="width:26px;height:26px;color:#D4763A;"></i></div><h4 class="font-semibold text-lg mb-2">Collaborate</h4><p class="text-sm opacity-60">Brands, venues, NGOs — let's partner and amplify impact together.</p></div>
+          <div class="rounded-2xl p-7 text-center event-card reveal delay-4" style="background: rgba(250,246,240,0.06); border: 1px solid rgba(250,246,240,0.08);"><div class="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-5" style="background:rgba(212,118,58,0.15);"><i data-lucide="ticket" style="width:26px;height:26px;color:#D4763A;"></i></div><h4 class="font-semibold text-lg mb-2">Attend</h4><p class="text-sm opacity-60">Just showing up supports the cause. Bring yourself, come as you are.</p></div>
+        </div>
+        <div class="text-center mt-12 reveal delay-5">
+          <a href="https://www.instagram.com/open.circle.initiative/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-8 py-4 rounded-full font-semibold text-lg transition-all hover:shadow-xl" style="background: #D4763A; color: #fff;"><i data-lucide="send" style="width:20px;height:20px;"></i> Reach Out to Join</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT / FOOTER - Only Instagram, no mail/twitter, form redirects to IG chat -->
+    <footer id="contact" class="py-16 md:py-24" style="background: #FAF6F0;">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+          <div class="reveal">
+            <div class="flex items-center gap-3 mb-6">
+              <svg width="40" height="40" viewBox="0 0 36 36" fill="none">
+                <circle cx="18" cy="18" r="15" stroke="#D4763A" stroke-width="2.5" stroke-dasharray="4 3" />
+                <circle cx="18" cy="18" r="6" fill="#D4763A" opacity="0.3" />
+                <circle cx="18" cy="18" r="3" fill="#D4763A" />
+              </svg>
+              <span class="font-display text-2xl" style="color: #2D2A26;">Open Circle Initiative</span>
+            </div>
+            <p class="text-lg leading-relaxed" style="color:#6B6560;">Based in Hyderabad, building community one unfiltered gathering at a time. Every event, every rupee, every smile — it all goes full circle.</p>
+            <div class="flex gap-4 mt-8">
+              <!-- Only Instagram link (mail & twitter removed) -->
+              <a href="https://www.instagram.com/open.circle.initiative/" target="_blank" rel="noopener noreferrer" class="w-11 h-11 rounded-full flex items-center justify-center transition-all hover:opacity-70" style="background: #2D2A26;"> 
+                <i data-lucide="instagram" style="width:20px;height:20px;color:#FAF6F0;"></i> 
+              </a>
+            </div>
+          </div>
+          <div class="reveal delay-2">
+            <div class="rounded-2xl p-8" style="background: #FFFFFF;">
+              <h3 class="font-display text-2xl mb-6" style="color: #2D2A26;">Say Hello 👋</h3>
+              <!-- Form now redirects to Instagram DM chat (open.circle.initiative) -->
+              <form id="contact-form" class="flex flex-col gap-4" action="https://www.instagram.com/open.circle.initiative/" method="GET" target="_blank">
+                <div>
+                  <label for="cf-name" class="text-sm font-medium" style="color:#6B6560;">Name</label>
+                  <input id="cf-name" name="name" type="text" placeholder="Your name" class="w-full mt-1 px-4 py-3 rounded-xl text-sm outline-none transition-all focus:ring-2" style="background:#FAF6F0; border: 1px solid #E8DFD4; color:#2D2A26;">
+                </div>
+                <div>
+                  <label for="cf-email" class="text-sm font-medium" style="color:#6B6560;">Email</label>
+                  <input id="cf-email" name="email" type="email" placeholder="your@email.com" class="w-full mt-1 px-4 py-3 rounded-xl text-sm outline-none transition-all" style="background:#FAF6F0; border: 1px solid #E8DFD4; color:#2D2A26;">
+                </div>
+                <div>
+                  <label for="cf-msg" class="text-sm font-medium" style="color:#6B6560;">Message</label>
+                  <textarea id="cf-msg" name="message" rows="3" placeholder="Tell us what's on your mind..." class="w-full mt-1 px-4 py-3 rounded-xl text-sm outline-none transition-all resize-none" style="background:#FAF6F0; border: 1px solid #E8DFD4; color:#2D2A26;"></textarea>
+                </div>
+                <button type="submit" class="px-6 py-3 rounded-xl text-white font-semibold transition-all hover:opacity-90" style="background: #D4763A;">Send Message → Instagram</button>
+                <div class="text-xs text-center opacity-60 mt-1" style="color:#6B6560;">You'll be redirected to our Instagram chat</div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="mt-16 pt-8 text-center text-sm" style="border-top: 1px solid #E8DFD4; color: #6B6560;">
+          © 2025 Open Circle Initiative · Hyderabad · Made with 💛 for community
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Mobile menu toggles
+    const mobileToggle = document.getElementById('mobile-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileClose = document.getElementById('mobile-close');
+    if(mobileToggle && mobileMenu && mobileClose) {
+      mobileToggle.addEventListener('click', () => mobileMenu.classList.add('open'));
+      mobileClose.addEventListener('click', () => mobileMenu.classList.remove('open'));
+      document.querySelectorAll('.mobile-link').forEach(link => link.addEventListener('click', () => mobileMenu.classList.remove('open')));
+    }
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { if(entry.isIntersecting) entry.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // lucide icons
+    if(typeof lucide !== 'undefined') lucide.createIcons();
+
+    // Form now redirects to Instagram (already handled via action & target)
+    // No extra success message, because it directly opens Instagram chat link.
+    // Optional: small console reminder but no alert to keep clean.
+  </script>
+</body>
+</html>
